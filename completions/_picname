@@ -1,0 +1,32 @@
+#compdef picname
+# 확장자를 바꾸면 src/media.rs 의 MEDIA_EXTS 와 맞춘다 (tests/cli.rs 가 검사).
+
+_picname_exts() {
+  local -a exts
+  exts=(arw dng cr2 cr3 nef raf rw2 orf heic hif jpg jpeg tif tiff png mov mp4 m4v mkv)
+  _values -s , '확장자' $exts
+}
+
+_picname_target() {
+  _alternative 'commands:명령:((undo\:"마지막으로 바꾼 이름 되돌리기" config\:"기본 설정 보기·바꾸기"))' 'files:파일 또는 폴더:_files'
+}
+
+if (( ${words[(I)undo]} )); then
+  _arguments '(-y --yes)'{-y,--yes}'[묻지 않고 바로 실행]' '1:명령:(undo)'
+  return
+fi
+
+if [[ ${words[2]} == config ]]; then
+  _arguments '1:명령:(config)' '2:설정:((format\:"이름 형식"))' '3:형식 (예\: "{date}_{model}_{number}"):'
+  return
+fi
+
+_arguments \
+  '(-r --recursive)'{-r,--recursive}'[하위 폴더까지 처리]' \
+  '(-y --yes)'{-y,--yes}'[미리보기 없이 바로 실행]' \
+  '--only[이 확장자만 처리 (예: arw,dng)]:확장자:_picname_exts' \
+  '--exclude[이 확장자는 빼고 처리 (예: mov,mp4)]:확장자:_picname_exts' \
+  '--format[이번만 쓸 이름 형식]:형식 (예\: "{date}_{number}"):' \
+  '(- *)'{-h,--help}'[사용법 보기]' \
+  '(- *)'{-V,--version}'[버전 보기]' \
+  '1:파일 또는 폴더:_picname_target'
